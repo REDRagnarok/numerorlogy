@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нумерология городов</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px 0;
+        }
+        .container {
+            max-width: 1150px;
+        }
+        .card {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #6c757d;
+            color: white;
+            font-weight: bold;
+        }
+        .form-check-input {
+            margin-top: 0.25rem;
+        }
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .status-suitable {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-not-suitable {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .results-summary {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">Нумерология городов</h1>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-header">Калькулятор совместимости</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="numerologyForm">
+                    {% csrf_token %}
+                    
+                    <!-- Mode Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Режим</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="mode" id="mode_single" value="single" {% if form.mode.value == 'single' or not form.mode.value %}checked{% endif %}>
+                            <label class="form-check-label" for="mode_single">
+                                Одна дата рождения
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="mode" id="mode_double" value="double" {% if form.mode.value == 'double' %}checked{% endif %}>
+                            <label class="form-check-label" for="mode_double">
+                                Две даты рождения (для пары)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Birth Dates -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Дата(ы) рождения</label>
+                        <div class="mb-3">
+                            <label for="{{ form.birth_date1.id_for_label }}" class="form-label">Дата рождения 1</label>
+                            {{ form.birth_date1 }}
+                            {% if form.birth_date1.help_text %}
+                                <small class="form-text text-muted">{{ form.birth_date1.help_text }}</small>
+                            {% endif %}
+                            {% if form.birth_date1.errors %}
+                                <div class="text-danger">{{ form.birth_date1.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3" id="date2_container" style="display: none;">
+                            <label for="{{ form.birth_date2.id_for_label }}" class="form-label">Дата рождения 2</label>
+                            {{ form.birth_date2 }}
+                            {% if form.birth_date2.help_text %}
+                                <small class="form-text text-muted">{{ form.birth_date2.help_text }}</small>
+                            {% endif %}
+                            {% if form.birth_date2.errors %}
+                                <div class="text-danger">{{ form.birth_date2.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Input Mode Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Ввод городов</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="input_mode" id="input_city" value="city" {% if form.input_mode.value == 'city' or not form.input_mode.value %}checked{% endif %}>
+                            <label class="form-check-label" for="input_city">
+                                Один город
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="input_mode" id="input_file" value="file" {% if form.input_mode.value == 'file' %}checked{% endif %}>
+                            <label class="form-check-label" for="input_file">
+                                Файл с городами
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- City Input -->
+                    <div class="mb-4" id="city_input_container">
+                        <label for="{{ form.city_name.id_for_label }}" class="form-label">Название города</label>
+                        {{ form.city_name }}
+                        {% if form.city_name.errors %}
+                            <div class="text-danger">{{ form.city_name.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- File Input -->
+                    <div class="mb-4" id="file_input_container" style="display: none;">
+                        <label for="{{ form.city_file.id_for_label }}" class="form-label">Файл с городами</label>
+                        {{ form.city_file }}
+                        {% if form.city_file.help_text %}
+                            <small class="form-text text-muted">{{ form.city_file.help_text }}</small>
+                        {% endif %}
+                        {% if form.city_file.errors %}
+                            <div class="text-danger">{{ form.city_file.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Рассчитать</button>
+                    <button type="reset" class="btn btn-secondary" onclick="clearForm()">Очистить</button>
+                </form>
+            </div>
+        </div>
+        
+        {% if results %}
+            <div class="results-summary">
+                <h5>Результаты</h5>
+                <p>Найдено <strong>{{ suitable_count }}</strong> подходящих из <strong>{{ total_count }}</strong> городов</p>
+                {% if birth_numbers|length == 1 %}
+                    <p>Число рождения: <strong>{{ birth_numbers.0 }}</strong> (Дата: {{ birth_dates.0 }})</p>
+                {% else %}
+                    <p>Числа рождения: <strong>{{ birth_numbers.0 }}</strong> и <strong>{{ birth_numbers.1 }}</strong> (Даты: {{ birth_dates.0 }}, {{ birth_dates.1 }})</p>
+                {% endif %}
+                <button type="button" class="btn btn-success btn-sm" onclick="downloadResults()">Сохранить результаты</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Результаты анализа</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Город</th>
+                                    <th>Сумма</th>
+                                    <th>Статус</th>
+                                    <th>Причина</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in results %}
+                                    <tr>
+                                        <td>{{ result.city }}</td>
+                                        <td>{{ result.sum }}</td>
+                                        <td class="{% if result.suitable %}status-suitable{% else %}status-not-suitable{% endif %}">
+                                            {{ result.status }}
+                                        </td>
+                                        <td>{{ result.reason }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle date2 field based on mode
+        document.querySelectorAll('input[name="mode"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const date2Container = document.getElementById('date2_container');
+                if (this.value === 'double') {
+                    date2Container.style.display = 'block';
+                } else {
+                    date2Container.style.display = 'none';
+                }
+            });
+        });
+        
+        // Initialize date2 visibility
+        if (document.getElementById('mode_double').checked) {
+            document.getElementById('date2_container').style.display = 'block';
+        }
+        
+        // Toggle input mode
+        document.querySelectorAll('input[name="input_mode"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const cityContainer = document.getElementById('city_input_container');
+                const fileContainer = document.getElementById('file_input_container');
+                if (this.value === 'file') {
+                    cityContainer.style.display = 'none';
+                    fileContainer.style.display = 'block';
+                } else {
+                    cityContainer.style.display = 'block';
+                    fileContainer.style.display = 'none';
+                }
+            });
+        });
+        
+        // Initialize input mode visibility
+        if (document.getElementById('input_file').checked) {
+            document.getElementById('city_input_container').style.display = 'none';
+            document.getElementById('file_input_container').style.display = 'block';
+        }
+        
+        function clearForm() {
+            document.getElementById('numerologyForm').reset();
+            document.getElementById('date2_container').style.display = 'none';
+            document.getElementById('file_input_container').style.display = 'none';
+            document.getElementById('city_input_container').style.display = 'block';
+        }
+        
+        function downloadResults() {
+            {% if results_json %}
+            const results = {{ results_json|safe }};
+            const birthNumbers = {{ birth_numbers_json|safe }};
+            const birthDates = {{ birth_dates_json|safe }};
+            {% else %}
+            alert('Нет результатов для сохранения');
+            return;
+            {% endif %}
+            
+            fetch('{% url "download_results" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    results: results,
+                    birth_numbers: birthNumbers,
+                    birth_dates: birthDates
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('Ошибка при загрузке файла');
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'suitable_cities.txt';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                alert('Ошибка: ' + error.message);
+            });
+        }
+    </script>
+</body>
+</html>
