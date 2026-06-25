@@ -1,0 +1,17 @@
+---
+services:
+  numerology:
+    image: numerology:latest
+    container_name: numerology
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+#   environment:
+#      - VIRTUAL_HOST=matrix.sednaquartz.ru 
+#      - LETSENCRYPT_HOST=matrix.sednaquartz.ru  
+#    networks:
+#      - proxy-network
+
+      #networks:
+      #proxy-network:
+      #external: true

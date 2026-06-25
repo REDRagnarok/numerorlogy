@@ -9,4 +9,3 @@ __pycache__/
 dist/
 build/
 *.md
-docker-compose.*
