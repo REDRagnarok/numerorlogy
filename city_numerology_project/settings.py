@@ -18,9 +18,9 @@ SECRET_KEY = 'django-insecure-change-this-in-production-12345'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True') == 'False'
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+ALLOWED_HOSTS = ['*']
 
-CSRF_TRUSTED_ORIGINS = os.environ.get("https://coraxlib.nl","https://*.sednaquartz.ru").split(',')
+CSRF_TRUSTED_ORIGINS = ["https://coraxlib.nl","https://*.sednaquartz.ru"]
 
 # Application definition
 
