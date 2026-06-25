@@ -1,9 +1,11 @@
-/dist
-./idea
-./venv
+dist/
+.idea/
+.venv/
 *.bat
 *.bak
 *.spec
-__pycache__
-/dist
-/build
+*.tkinter
+__pycache__/
+dist/
+build/
+*.md
