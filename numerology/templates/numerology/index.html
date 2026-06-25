@@ -145,13 +145,14 @@
                     </div>
                     
                     <button type="submit" class="btn btn-primary">Рассчитать</button>
-                    <button type="reset" class="btn btn-secondary" onclick="clearForm()">Очистить</button>
+                    <a href="{% url 'reset' %}" class="btn btn-secondary" role="button">Очистить</a>
+                    <!--<button type="reset" class="btn btn-secondary" onclick="clearForm()">Очистить</button>-->
                 </form>
             </div>
         </div>
         
         {% if results %}
-            <div class="results-summary">
+            <div class="results-summary" id="results">
                 <h5>Результаты</h5>
                 <p>Найдено <strong>{{ suitable_count }}</strong> подходящих из <strong>{{ total_count }}</strong> городов</p>
                 {% if birth_numbers|length == 1 %}
@@ -162,7 +163,7 @@
                 <button type="button" class="btn btn-success btn-sm" onclick="downloadResults()">Сохранить результаты</button>
             </div>
             
-            <div class="card">
+            <div class="card" id="result-card">
                 <div class="card-header">Результаты анализа</div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -193,7 +194,7 @@
             </div>
         {% endif %}
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Toggle date2 field based on mode
@@ -207,12 +208,12 @@
                 }
             });
         });
-        
+
         // Initialize date2 visibility
         if (document.getElementById('mode_double').checked) {
             document.getElementById('date2_container').style.display = 'block';
         }
-        
+
         // Toggle input mode
         document.querySelectorAll('input[name="input_mode"]').forEach(radio => {
             radio.addEventListener('change', function() {
@@ -227,20 +228,20 @@
                 }
             });
         });
-        
+
         // Initialize input mode visibility
         if (document.getElementById('input_file').checked) {
             document.getElementById('city_input_container').style.display = 'none';
             document.getElementById('file_input_container').style.display = 'block';
         }
-        
+
         function clearForm() {
             document.getElementById('numerologyForm').reset();
             document.getElementById('date2_container').style.display = 'none';
             document.getElementById('file_input_container').style.display = 'none';
             document.getElementById('city_input_container').style.display = 'block';
         }
-        
+
         function downloadResults() {
             {% if results_json %}
             const results = {{ results_json|safe }};
@@ -250,7 +251,7 @@
             alert('Нет результатов для сохранения');
             return;
             {% endif %}
-            
+
             fetch('{% url "download_results" %}', {
                 method: 'POST',
                 headers: {

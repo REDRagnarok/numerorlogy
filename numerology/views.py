@@ -2,9 +2,10 @@
 Views for the numerology application.
 """
 from django.shortcuts import render
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, HttpResponseRedirect
 from django.views.decorators.http import require_http_methods
 from django.contrib import messages
+from django.urls import reverse
 import json
 
 from .forms import NumerologyForm
@@ -148,6 +149,9 @@ def index(request):
         'total_count': 0,
     }
     return render(request, 'numerology/index.html', context)
+
+def reset(request):
+    return HttpResponseRedirect(reverse('index'))
 
 
 def download_results(request):
